@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B0B0C; --paper:#F5F4F0; --grey:#8E8E8E; --grey-d:#3A3A3C; --grey-l:#C9C8C3; --line:rgba(245,244,240,.22);
+}
+.regiscan-root, .esb-root{margin:0;padding:0;box-sizing:border-box;font-family:'Space Grotesk',sans-serif}
+.esb-root *{box-sizing:border-box}
+.esb-root{background:var(--ink);color:var(--paper);overflow-x:hidden;cursor:none;position:relative}
+@media (hover:none){ .esb-root{cursor:auto} }
+.esb-root::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:996;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.esb-cursor{
+  position:fixed;top:0;left:0;width:20px;height:20px;border:1.5px solid var(--paper);border-radius:50%;
+  pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .18s,height .18s,background .18s;
+  display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;font-size:0;color:var(--ink);
+  mix-blend-mode:difference;
+}
+.esb-cursor.hot{width:50px;height:50px;background:var(--paper);font-size:20px}
+.esb-ink{position:fixed;inset:0;z-index:0;pointer-events:none}
+.esb-progress{position:fixed;top:0;left:0;height:3px;width:0%;background:var(--paper);z-index:999}
+.esb-root section{position:relative;z-index:1}
+.esb-mono{font-family:'Space Mono',monospace}
+.esb-eyebrow{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--grey)}
+.esb-reveal{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .7s ease}
+.esb-reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .esb-reveal{opacity:1;transform:none;transition:none}
+  .esb-root *{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+.esb-hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(1.2rem,4vw,4rem);position:relative}
+.esb-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:auto;padding-top:.4rem}
+.esb-sees-logo{height:44px;width:auto;max-width:62vw;object-fit:contain}
+.esb-ballot-tag{border:1px solid var(--paper);padding:.45rem .8rem;font-size:.68rem;letter-spacing:.22em;font-family:'Space Mono',monospace}
+.esb-hero-main{display:grid;grid-template-columns:1.4fr 1fr;gap:2.4rem;align-items:center;margin:auto 0}
+.esb-hero-name{font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-size:clamp(3.4rem,11vw,10rem);line-height:.92;text-transform:uppercase;letter-spacing:.01em}
+.esb-hero-name .esb-row{display:block;overflow:hidden}
+.esb-hero-name .esb-row span{display:inline-block;transform:translateY(110%);animation:esbRise .8s cubic-bezier(.22,1,.36,1) forwards}
+.esb-hero-name .esb-row:nth-child(2) span{animation-delay:.12s;color:transparent;-webkit-text-stroke:2px var(--paper)}
+@keyframes esbRise{to{transform:translateY(0)}}
+.esb-hero-role{margin-top:1.6rem;font-family:'Space Mono',monospace;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--grey-l);border-left:2px solid var(--paper);padding-left:1rem;line-height:1.9}
+.esb-hero-role b{color:var(--paper)}
+.esb-seal{position:relative;width:122px;height:122px;margin-top:1.8rem;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.esb-seal svg{width:100%;height:100%;overflow:visible}
+.esb-seal-bg{fill:var(--ink);stroke:var(--paper);stroke-width:2}
+.esb-seal-inner{fill:none;stroke:var(--paper);stroke-width:1;stroke-dasharray:3 4;opacity:.6}
+.esb-seal-text{font-family:'Space Mono',monospace;font-size:11.5px;font-weight:700;letter-spacing:.22em;fill:var(--paper)}
+.esb-seal-n{font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-size:30px;fill:var(--paper)}
+.esb-seal-spin{transform-origin:60px 60px;animation:esbSealSpin 16s linear infinite}
+@keyframes esbSealSpin{to{transform:rotate(360deg)}}
+@media (max-width:760px){.esb-seal{width:100px;height:100px;margin-top:1.3rem}}
+.esb-photo-wrap{justify-self:center;position:relative;width:min(320px,72vw)}
+.esb-photo-card{background:var(--paper);padding:.9rem .9rem 3rem;transform:rotate(3deg);box-shadow:14px 14px 0 rgba(245,244,240,.14);transition:transform .35s cubic-bezier(.22,1,.36,1);position:relative}
+.esb-photo-card:hover{transform:rotate(0deg) scale(1.02)}
+.esb-photo-card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.esb-photo-cap{position:absolute;bottom:.8rem;left:0;right:0;text-align:center;color:var(--ink);font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.15em}
+.esb-stamp{position:absolute;top:-1.2rem;right:-1.3rem;border:3px solid var(--paper);color:var(--paper);font-family:'Space Mono',monospace;font-weight:700;font-size:.74rem;letter-spacing:.14em;padding:.5rem .8rem;transform:rotate(8deg);background:rgba(11,11,12,.7);backdrop-filter:blur(2px);border-radius:5px}
+.esb-hero-hint{margin-top:auto;padding-bottom:1rem;display:flex;align-items:center;gap:.7rem;color:var(--grey);font-size:.78rem}
+.esb-dot{width:8px;height:8px;border-radius:50%;background:var(--paper);animation:esbBlink 1.4s infinite}
+@keyframes esbBlink{50%{opacity:.2}}
+.esb-marquee{background:var(--paper);color:var(--ink);padding:.85rem 0;overflow:hidden;white-space:nowrap;transform:rotate(-1deg) scale(1.02);position:relative;z-index:2}
+.esb-marquee-inner{display:inline-block;animation:esbScroll 24s linear infinite;font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-size:1.3rem;letter-spacing:.06em}
+.esb-marquee-inner span{margin:0 1.6rem}
+@keyframes esbScroll{to{transform:translateX(-50%)}}
+.esb-receipts{padding:clamp(4rem,9vw,8rem) clamp(1.2rem,4vw,4rem)}
+.esb-sec-head{margin-bottom:3rem}
+.esb-sec-title{font-family:'Anton',Impact,'Arial Narrow',sans-serif;text-transform:uppercase;font-size:clamp(2.4rem,6.5vw,5.2rem);line-height:.95;margin-top:.6rem}
+.esb-sec-title em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--paper)}
+.esb-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.1rem;counter-reset:esbfile}
+.esb-card{border:1px solid var(--line);background:rgba(245,244,240,.02);padding:1.6rem 1.4rem 3.4rem;min-height:240px;position:relative;overflow:hidden;transition:border-color .25s,transform .25s,background .25s;counter-increment:esbfile}
+.esb-card:hover{border-color:var(--paper);transform:translateY(-5px);background:rgba(245,244,240,.045)}
+.esb-card .esb-tag{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.24em;color:var(--grey);text-transform:uppercase;display:block;margin-bottom:.8rem}
+.esb-card h3{font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-size:1.45rem;text-transform:uppercase;letter-spacing:.02em;margin-bottom:.7rem;line-height:1.05}
+.esb-card .esb-tap{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.22em;color:var(--grey-l);position:absolute;bottom:1.2rem;left:1.4rem;transition:opacity .3s}
+.esb-card .esb-body{font-size:.92rem;color:var(--grey-l);line-height:1.6;white-space:pre-line;opacity:0;transition:opacity .2s}
+.esb-card.open .esb-body{opacity:1}
+.esb-card.open .esb-tap{opacity:0}
+.esb-card .esb-verified{position:absolute;top:1rem;right:1rem;border:2.5px solid var(--paper);color:var(--paper);border-radius:5px;font-family:'Space Mono',monospace;font-weight:700;font-size:.64rem;letter-spacing:.14em;padding:.32rem .5rem;transform:rotate(8deg) scale(3);opacity:0;background:var(--ink)}
+.esb-card.open .esb-verified{animation:esbSlam .45s cubic-bezier(.22,1.2,.36,1) forwards}
+@keyframes esbSlam{0%{opacity:0;transform:rotate(8deg) scale(3)}70%{opacity:1;transform:rotate(-6deg) scale(.92)}100%{opacity:1;transform:rotate(-6deg) scale(1)}}
+.esb-caret{display:inline-block;width:.5em;height:1.05em;background:var(--paper);vertical-align:-.15em;animation:esbBlink .8s infinite}
+.esb-card.done .esb-caret{display:none}
+.esb-plan{padding:clamp(4rem,9vw,8rem) clamp(1.2rem,4vw,4rem);background:var(--paper);color:var(--ink)}
+.esb-plan .esb-eyebrow{color:#6d6d6d}
+.esb-plan .esb-sec-title em{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+.esb-plan-intro{max-width:60ch;color:#3c3c3e;line-height:1.65;margin-top:1.2rem;font-size:1.02rem}
+.esb-plan-list{max-width:840px;margin-top:2.6rem}
+.esb-plan-item{display:flex;gap:1.2rem;align-items:flex-start;padding:1.5rem 0;border-bottom:1.5px solid rgba(11,11,12,.14);transition:padding-left .25s;cursor:pointer}
+.esb-plan-item:hover{padding-left:.6rem}
+.esb-checkbox{flex:none;width:42px;height:42px;border:2.5px solid var(--ink);position:relative;background:transparent}
+.esb-checkbox svg{position:absolute;inset:-8px;width:58px;height:58px;overflow:visible}
+.esb-checkbox path{fill:none;stroke:var(--ink);stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80}
+.esb-plan-item.checked .esb-checkbox path{transition:stroke-dashoffset .35s ease;stroke-dashoffset:0}
+.esb-plan-item h3{font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-size:1.35rem;text-transform:uppercase;margin-bottom:.35rem}
+.esb-plan-item p{color:#4a4a4c;line-height:1.6;max-width:58ch}
+.esb-plan-note{margin-top:1.6rem;font-family:'Space Mono',monospace;font-size:.76rem;letter-spacing:.12em;color:#7a7a7c}
+.esb-plan-done{margin-top:2rem;display:none;font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-size:clamp(1.4rem,3vw,2.2rem);transform:rotate(-1.5deg)}
+.esb-plan-done.show{display:block;animation:esbSlam .5s cubic-bezier(.22,1.2,.36,1)}
+.esb-vote{min-height:78svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 1.2rem;position:relative;overflow:hidden}
+.esb-vote .esb-sec-title{font-size:clamp(2.6rem,8vw,7rem)}
+.esb-vote-btn{margin-top:2.6rem;border:2px solid var(--paper);font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-size:clamp(1.5rem,4vw,2.4rem);letter-spacing:.05em;background:var(--paper);color:var(--ink);padding:1.1rem 3.2rem;text-transform:uppercase;box-shadow:10px 10px 0 rgba(245,244,240,.18);transition:transform .15s,box-shadow .15s;cursor:none}
+@media (hover:none){.esb-vote-btn{cursor:pointer}}
+.esb-vote-btn:active{transform:translate(6px,6px);box-shadow:2px 2px 0 rgba(245,244,240,.18)}
+.esb-vote-sub{margin-top:1.6rem;color:var(--grey);font-family:'Space Mono',monospace;font-size:.76rem;letter-spacing:.16em}
+.esb-stamped-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:998;pointer-events:none}
+.esb-stamped-overlay.show{display:flex}
+.esb-stamped-overlay .esb-big{border:7px solid var(--paper);color:var(--paper);border-radius:12px;font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(2rem,7vw,4.2rem);letter-spacing:.1em;padding:1.2rem 2.4rem;background:rgba(11,11,12,.9);animation:esbSlam .5s cubic-bezier(.22,1.2,.36,1) forwards;transform:rotate(-7deg)}
+.esb-socials{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:2.4rem}
+.esb-socials a{color:var(--paper);text-decoration:none;border:1px solid var(--line);font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;padding:.65rem 1.1rem;transition:background .2s,color .2s,border-color .2s}
+.esb-socials a:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.esb-socials a.wa{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:700}
+.esb-socials a.wa:hover{background:transparent;color:var(--paper)}
+.esb-footer{padding:2.5rem 1.2rem 3rem;text-align:center;color:var(--grey);font-size:.72rem;font-family:'Space Mono',monospace;letter-spacing:.12em;line-height:2}
+.esb-footer a{color:var(--paper);text-decoration:none;border-bottom:1px solid var(--grey)}
+
+/* ============ MOBILE — ARCHIVE / CASE-FILE REDESIGN ============ */
+@media(max-width:760px){
+  .esb-hero{padding:1rem 1.1rem 2.4rem}
+  .esb-case-no{display:block;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.28em;color:var(--grey-l);text-transform:uppercase;margin-bottom:.6rem}
+  .esb-ballot-tag{transform:rotate(-3deg);border-style:dashed;border-width:1.5px}
+  .esb-hero-main{grid-template-columns:1fr;gap:1.8rem}
+  .esb-photo-wrap{order:-1;width:min(260px,66vw)}
+  .esb-photo-card{padding:.7rem .7rem 2.5rem}
+  .esb-photo-card::before{
+    content:'';position:absolute;top:0;left:0;width:26px;height:26px;
+    background:linear-gradient(135deg,rgba(11,11,12,.16) 50%,transparent 51%);z-index:2;
+  }
+  .esb-stamp{font-size:.6rem;padding:.4rem .6rem;right:-.5rem;top:-1rem}
+  .esb-hero-name{font-size:clamp(3rem,16vw,5.2rem)}
+  .esb-hero-role{font-size:.7rem;line-height:1.85;margin-top:1.2rem}
+  .esb-hero-name .esb-row:nth-child(2) span{-webkit-text-stroke:0;color:var(--grey-l)}
+  .esb-sec-title em{-webkit-text-stroke:0;color:var(--grey)}
+  .esb-plan .esb-sec-title em{-webkit-text-stroke:0;color:#8a8a8c}
+  .esb-marquee-inner{font-size:1.05rem}
+  .esb-receipts,.esb-plan{padding:3.4rem 1.1rem}
+  .esb-sec-head{margin-bottom:2.2rem}
+  .esb-file-index{font-family:'Space Mono',monospace;font-size:.66rem;letter-spacing:.2em;color:var(--grey);text-transform:uppercase;display:block;margin-top:.6rem}
+
+  .esb-cards{display:flex;flex-direction:column;gap:1.4rem}
+  .esb-card{min-height:0;padding:1.5rem 1.3rem 3.2rem;border:1px dashed var(--line);
+    box-shadow:6px 6px 0 rgba(0,0,0,.35),0 0 0 1px rgba(245,244,240,.05);
+    transform:rotate(var(--esbtilt,0deg));}
+  .esb-card:nth-child(odd){--esbtilt:-.6deg}
+  .esb-card:nth-child(even){--esbtilt:.6deg}
+  .esb-card:active{transform:rotate(0deg) scale(.99)}
+  .esb-card h3{font-size:1.3rem}
+  .esb-card .esb-tag{
+    position:relative;display:inline-block;background:var(--ink);
+    border:1px dashed var(--line);padding:.3rem .6rem .3rem .6rem;margin:-1.6rem 0 1rem -1.4rem;
+    border-top:none;border-left:none;
+  }
+  .esb-card .esb-tag::before{
+    content:'FILE ' counter(esbfile,decimal-leading-zero) ' — ';
+    color:var(--grey-l);
+  }
+  .esb-card .esb-tap{letter-spacing:.16em}
+
+  .esb-plan-list{position:relative;background:repeating-linear-gradient(to bottom,transparent 0,transparent 63px,rgba(11,11,12,.08) 64px);padding-top:.4rem}
+  .esb-plan-item{gap:.9rem;padding:1.3rem .2rem}
+  .esb-checkbox{width:38px;height:38px}
+  .esb-checkbox svg{width:52px;height:52px}
+  .esb-plan-note{border-top:1px dashed rgba(11,11,12,.3);padding-top:1rem}
+
+  .esb-vote{min-height:72svh;padding:3.4rem 1.1rem}
+  .esb-vote-btn{width:100%;max-width:420px}
+  .esb-socials{gap:.6rem}
+  .esb-socials a{padding:.8rem 1rem;font-size:.66rem}
+
+  .esb-footer{border-top:1px dashed var(--line);position:relative}
+  .esb-footer::before{content:'RECORD CLOSED ✓';display:block;font-family:'Space Mono',monospace;
+    letter-spacing:.24em;color:var(--grey-l);margin-bottom:1rem;font-size:.68rem}
+}
+
+/* tweak-prop driven overrides (mobile only) */
+.esb-root[data-tabs="off"] .esb-card .esb-tag::before{ content:'' }
+.esb-root[data-tabs="off"] .esb-card .esb-tag{ margin:0 0 .8rem 0;border:none;background:transparent;padding:0 }
+.esb-root[data-stack="flat"] .esb-card{ transform:none!important;box-shadow:none!important;border-style:solid!important }
+</style>
+</helmet>
+
+<div class="esb-root" data-tabs="{{ tabsAttr }}" data-stack="{{ stackAttr }}">
+
+<div class="esb-progress" style="width:{{ scrollPct }}%"></div>
+<sc-if value="{{ showCursor }}" hint-placeholder-val="{{ true }}">
+  <div class="esb-cursor" ref="{{ cursorRef }}">✓</div>
+</sc-if>
+<canvas class="esb-ink" ref="{{ inkRef }}"></canvas>
+
+<section class="esb-hero" data-screen-label="Hero">
+  <div class="esb-hero-top">
+    <img class="esb-sees-logo" src="uploads/logo.jpg" alt="Society of Electrical/Electronics and Computer Engineering Students">
+    <span class="esb-ballot-tag esb-mono">BALLOT OPEN</span>
+  </div>
+
+  <div class="esb-hero-main">
+    <div>
+      <span class="esb-case-no">CASE FILE NO. 2026-014 · SEES ELECTIONS</span>
+      <h1 class="esb-hero-name" ref="{{ heroNameRef }}">
+        <span class="esb-row"><span>Esabu</span></span>
+        <span class="esb-row"><span>Blessing</span></span>
+      </h1>
+      <p class="esb-hero-role">For <b>Assistant General Secretary</b><br>Society of Electrical &amp; Electronics<br>Engineering Students</p>
+      <div class="esb-seal" aria-label="6 times hackathon winner">
+        <svg viewBox="0 0 120 120">
+          <defs><path id="esbRing" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+          <circle cx="60" cy="60" r="58" class="esb-seal-bg"/>
+          <circle cx="60" cy="60" r="34" class="esb-seal-inner"/>
+          <g class="esb-seal-spin">
+            <text class="esb-seal-text"><textPath href="#esbRing">6× HACKATHON WINNER ✦ 6× HACKATHON WINNER ✦ </textPath></text>
+          </g>
+          <text x="60" y="60" class="esb-seal-n" text-anchor="middle" dominant-baseline="central">6×</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="esb-photo-wrap">
+      <div class="esb-photo-card">
+        <img src="uploads/my%20image.jpg" alt="Esabu Blessing">
+        <div class="esb-photo-cap">ESABU BLESSING · CANDIDATE</div>
+        <div class="esb-stamp">APPROVED BY WORK</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="esb-marquee">
+  <div class="esb-marquee-inner">
+    <sc-for list="{{ marqueeItems }}" as="item" hint-placeholder-count="14">
+      <span>✦ {{ item }}</span>
+    </sc-for>
+  </div>
+</div>
+
+<section class="esb-receipts" data-screen-label="Track Record">
+  <div class="esb-sec-head esb-reveal in">
+    <span class="esb-eyebrow">Exhibit A — Track Record</span>
+    <h2 class="esb-sec-title">What I've<br><em>Already Done</em></h2>
+    <p class="esb-mono" style="margin-top:1rem;font-size:.72rem;letter-spacing:.18em;color:var(--grey)">TAP A CARD. WATCH IT TESTIFY.</p>
+  </div>
+
+  <div class="esb-cards">
+    <sc-for list="{{ cards }}" as="card" hint-placeholder-count="6">
+      <div class="{{ card.className }}" onClick="{{ card.onOpen }}">
+        <span class="esb-tag">{{ card.tag }}</span>
+        <h3>{{ card.title }}</h3>
+        <p class="esb-body">{{ card.typed }}<sc-if value="{{ card.showCaret }}"><span class="esb-caret"></span></sc-if></p>
+        <span class="esb-tap">TAP TO OPEN ▸</span>
+        <span class="esb-verified">VERIFIED ✓</span>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section class="esb-plan" data-screen-label="The Plan">
+  <div class="esb-sec-head esb-reveal in">
+    <span class="esb-eyebrow">Exhibit B — The Agenda</span>
+    <h2 class="esb-sec-title">What I Want<br><em>To Do Next</em></h2>
+    <p class="esb-plan-intro">I've served inside IEEE, APWEN, ECX and the SEES Innovation Hub. I've seen what works, what clashes, and what gets lost between tenures. Now I want to bring all of it home — to SEES.</p>
+  </div>
+
+  <div class="esb-plan-list">
+    <sc-for list="{{ plans }}" as="item" hint-placeholder-count="4">
+      <div class="{{ item.className }}" onClick="{{ item.onToggle }}">
+        <div class="esb-checkbox"><svg viewBox="0 0 60 60"><path d="M12 32 L26 45 L50 14"/></svg></div>
+        <div><h3>{{ item.title }}</h3><p>{{ item.desc }}</p></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <p class="esb-plan-note">☐ TICK EVERY BOX YOU WANT ME TO DELIVER.</p>
+  <p class="{{ planDoneClass }}">THAT'S THE FULL BALLOT. NOW MAKE IT OFFICIAL ↓</p>
+</section>
+
+<section class="esb-vote" data-screen-label="Vote">
+  <span class="esb-eyebrow">Final Exhibit — You</span>
+  <h2 class="esb-sec-title">Your Move.</h2>
+  <button class="esb-vote-btn" onClick="{{ onVote }}">VOTE ESABU ✓</button>
+  <p class="esb-vote-sub">MANIFESTO DAY · JULY 20 &nbsp;✦&nbsp; ELECTION DAY · JULY 23</p>
+
+  <div class="esb-socials">
+    <a class="wa" href="https://chat.whatsapp.com/DImCg2OZnF9FX8m1RP7FT0" target="_blank" rel="noopener">Join the Campaign WhatsApp ↗</a>
+  </div>
+  <div class="esb-socials" style="margin-top:.9rem">
+    <a href="https://esabu-blessing.xyz" target="_blank" rel="noopener">esabu-blessing.xyz</a>
+    <a href="https://linkedin.com/in/remarkable-blessing-esabu" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://x.com/techsis_1813" target="_blank" rel="noopener">X / Twitter</a>
+    <a href="https://instagram.com/techsissy" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://github.com/Tech-sis123" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</section>
+
+<div class="{{ stampOverlayClass }}"><div class="esb-big">STAMPED ✓</div></div>
+
+<footer class="esb-footer">
+  BUILT BY THE CANDIDATE HERSELF · NO TEMPLATE, JUST WORK<br>
+  <a href="https://esabu-blessing.xyz" target="_blank" rel="noopener">esabu-blessing.xyz</a> · 2026
+</footer>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: {&quot;width&quot;: 430, &quot;height&quot;: 900},
+  &quot;showFileTabs&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Mobile archive look&quot;},
+  &quot;paperStacking&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;stacked&quot;, &quot;flat&quot;], &quot;default&quot;: &quot;stacked&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Mobile archive look&quot;},
+  &quot;voteCelebration&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Vote button&quot;}
+}">
+class Component extends DCLogic {
+  cursorRef = React.createRef();
+  inkRef = React.createRef();
+  heroNameRef = React.createRef();
+
+  marqueeItemsBase = ['VOTE ESABU','RECEIPTS > PROMISES','6× HACKATHON WINNER','STRUCTURE. SERVICE. SEES.','VOTE ESABU','WORK SPEAKS','SHE DELIVERS'];
+
+  cardsData = [
+    { tag: 'Competitions', title: '6× Hackathon Winner',
+      text: "Six wins and counting — including 1st Place at the Microsoft AI Skills Hackathon 2026 and the Technovation Girls Nigeria Regional Pitch. I don't just enter rooms. I take them." },
+    { tag: 'Current Role', title: 'IEEE UNILAG — Asst. General Secretary',
+      text: "— Took and managed minutes of meetings\n— Active contributor at general meetings\n— Major publicizer of IEEE UNILAG and its events\n— Competed in IEEE Xtreme, the IEEE Research Competition and the IES Hardware Hackathon, and pulled others in with me\n— Drove member registrations\n— Volunteered for the IES Buildathon: drafted emails, secured speakers\n— Panelist at the IEEE UNILAG WIE program during IEEE Week\n— Industrial visits + speaker at IEEE pre-university outreach" },
+    { tag: 'Service', title: 'APWEN UNILAG — Welfare Secretary',
+      text: "— Attended almost every APWEN Lagos program and event, and coordinated several of them\n— Designed and built the APWEN UNILAG website myself" },
+    { tag: 'Teaching', title: 'ECX Tutor — 60+ Students',
+      text: "Led tutoring sessions on backend architecture and Node.js for 60+ students as an ECX tutor. Teaching is service — and I show up for it." },
+    { tag: 'Home Ground', title: 'SEES Innovation Hub — Brand & Experience',
+      text: "— Core team, Brand & Experience Manager\n— Led the publicity, content and design teams\n— Community manager through the pre-launch stage\n— Contributed to the SEES tech resources as a developer\n— Currently building another major society under SEES" },
+    { tag: 'Industry', title: 'Backend Intern — Nithub',
+      text: "Backend Engineer Intern at Nithub UNILAG — shipping real production code while holding a First Class. The engineering is not theoretical." },
+  ];
+
+  plansData = [
+    { title: 'A Secretariat That Actually Works', desc: 'Clean minutes, organized records, documentation every member can find. Institutional memory that outlives any single tenure — I already run this playbook at IEEE.' },
+    { title: 'One SEES, Connected', desc: "The exec, the Innovation Hub, the tech community — I've worked inside all of them. I'll build the collaboration pipeline so our events and projects compound instead of clash." },
+    { title: 'Every Opportunity, Publicized', desc: "Hackathons, internships, competitions, scholarships — reaching all 500+ members on time, not after deadlines. I'm living proof of what happens when students actually hear about opportunities." },
+    { title: 'Selfless Service, Again', desc: 'I have given myself to people before — as a tutor, a coordinator, a builder of communities. This role is simply the next place I do it, with structure behind it.' },
+  ];
+
+  state = {
+    open: {},
+    typed: {},
+    checked: {},
+    voted: false,
+    showStamp: false,
+    scrollPct: 0,
+  };
+
+  componentDidMount() {
+    this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.isTouch = matchMedia('(hover:none)').matches;
+
+    // scroll progress
+    this.onScroll = () => {
+      const h = document.documentElement;
+      const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+      this.setState({ scrollPct: isFinite(pct) ? pct : 0 });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+
+    // custom cursor
+    if (this.cursorRef.current && !this.isTouch) {
+      let cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
+      this.onMove = (e) => { tx = e.clientX; ty = e.clientY; };
+      window.addEventListener('mousemove', this.onMove);
+      const cursorEl = this.cursorRef.current;
+      const loop = () => {
+        cx += (tx - cx) * .2; cy += (ty - cy) * .2;
+        if (cursorEl) { cursorEl.style.left = cx + 'px'; cursorEl.style.top = cy + 'px'; }
+        this._cursorRaf = requestAnimationFrame(loop);
+      };
+      loop();
+      this._hotEls = document.querySelectorAll('.esb-card,.esb-vote-btn,.esb-plan-item,.esb-photo-card,.esb-socials a');
+      this._hotEnter = () => cursorEl.classList.add('hot');
+      this._hotLeave = () => cursorEl.classList.remove('hot');
+      this._hotEls.forEach(el => { el.addEventListener('mouseenter', this._hotEnter); el.addEventListener('mouseleave', this._hotLeave); });
+    }
+
+    // ink particles
+    const cvs = this.inkRef.current;
+    if (cvs) {
+      const ctx = cvs.getContext('2d');
+      let parts = [];
+      const shades = ['rgba(245,244,240,.9)','rgba(245,244,240,.55)','rgba(160,160,160,.6)','rgba(120,120,120,.5)'];
+      const resize = () => { cvs.width = innerWidth; cvs.height = innerHeight; };
+      resize();
+      window.addEventListener('resize', resize);
+      this._resize = resize;
+      const spawn = (x, y, n = 2) => {
+        if (this.reduced) return;
+        for (let i = 0; i < n; i++) {
+          parts.push({ x, y, vx: (Math.random() - .5) * 3, vy: (Math.random() - .5) * 3 - .5,
+            r: Math.random() * 4.5 + 1.5, life: 1, c: shades[Math.random() * shades.length | 0] });
+        }
+        if (parts.length > 380) parts.splice(0, parts.length - 380);
+      };
+      this.onMoveSpawn = (e) => spawn(e.clientX, e.clientY, 2);
+      this.onTouchMove = (e) => { const t = e.touches[0]; if (t) spawn(t.clientX, t.clientY, 2); };
+      this.onTouchStart = (e) => { const t = e.touches[0]; if (t) spawn(t.clientX, t.clientY, 10); };
+      window.addEventListener('mousemove', this.onMoveSpawn);
+      window.addEventListener('touchmove', this.onTouchMove, { passive: true });
+      window.addEventListener('touchstart', this.onTouchStart, { passive: true });
+      const draw = () => {
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += .014; p.life -= .016;
+          ctx.globalAlpha = Math.max(p.life, 0);
+          ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(p.r * p.life, 0), 0, 7); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        parts = parts.filter(p => p.life > 0);
+        this._inkRaf = requestAnimationFrame(draw);
+      };
+      draw();
+      this._spawn = spawn;
+    }
+
+    // name scramble on hover/tap
+    if (this.heroNameRef.current && !this.reduced) {
+      const glyphs = '#$%&@!?/\\<>0123456789';
+      const spans = this.heroNameRef.current.querySelectorAll('.esb-row span');
+      spans.forEach(el => {
+        const original = el.textContent;
+        let busy = false;
+        el.parentElement.addEventListener('mouseenter', () => {
+          if (busy) return; busy = true;
+          let frame = 0;
+          const iv = setInterval(() => {
+            el.textContent = original.split('').map((ch, i) => i < frame ? ch : glyphs[Math.random() * glyphs.length | 0]).join('');
+            frame += .8;
+            if (frame >= original.length) { el.textContent = original; clearInterval(iv); busy = false; }
+          }, 38);
+        });
+      });
+    }
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this.onScroll);
+    if (this.onMove) window.removeEventListener('mousemove', this.onMove);
+    if (this._cursorRaf) cancelAnimationFrame(this._cursorRaf);
+    if (this._inkRaf) cancelAnimationFrame(this._inkRaf);
+    if (this._resize) window.removeEventListener('resize', this._resize);
+    if (this.onMoveSpawn) window.removeEventListener('mousemove', this.onMoveSpawn);
+    if (this.onTouchMove) window.removeEventListener('touchmove', this.onTouchMove);
+    if (this.onTouchStart) window.removeEventListener('touchstart', this.onTouchStart);
+    if (this._hotEls) this._hotEls.forEach(el => { el.removeEventListener('mouseenter', this._hotEnter); el.removeEventListener('mouseleave', this._hotLeave); });
+  }
+
+  buzz(pattern) { if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} } }
+
+  openCard(i) {
+    if (this.state.open[i]) return;
+    this.setState(s => ({ open: { ...s.open, [i]: true } }));
+    const text = this.cardsData[i].text;
+    const step = Math.max(2, Math.round(text.length / 90));
+    let pos = 0;
+    const iv = setInterval(() => {
+      pos += step;
+      const slice = text.slice(0, pos);
+      this.setState(s => ({ typed: { ...s.typed, [i]: slice } }));
+      if (pos >= text.length) {
+        clearInterval(iv);
+        this.setState(s => ({ typed: { ...s.typed, [i]: text } }));
+      }
+    }, 16);
+    if (this._spawn && this._cardCenter) {
+      const c = this._cardCenter(i);
+      if (c) this._spawn(c.x, c.y, 24);
+    }
+    this.buzz(25);
+  }
+
+  toggleChecked(i) {
+    this.setState(s => ({ checked: { ...s.checked, [i]: !s.checked[i] } }));
+    this.buzz(15);
+  }
+
+  vote() {
+    const celebrate = this.props.voteCelebration ?? true;
+    this.buzz([30, 50, 30]);
+    if (celebrate) {
+      this.setState({ showStamp: true });
+      setTimeout(() => this.setState({ showStamp: false }), 1600);
+      if (!this.reduced) {
+        for (let i = 0; i < 60; i++) {
+          const s = document.createElement('div');
+          s.textContent = Math.random() > .3 ? '✓' : '✦';
+          const grey = ['#F5F4F0', '#C9C8C3', '#8E8E8E'][Math.random() * 3 | 0];
+          Object.assign(s.style, {
+            position: 'fixed', left: Math.random() * 100 + 'vw', top: '-5vh',
+            fontSize: (Math.random() * 22 + 14) + 'px', color: grey, zIndex: 997,
+            pointerEvents: 'none', transition: `transform ${1.4 + Math.random()}s cubic-bezier(.2,.6,.4,1), opacity 1.8s`,
+            transform: 'translateY(0) rotate(0deg)', opacity: '1', fontWeight: '700'
+          });
+          document.body.appendChild(s);
+          requestAnimationFrame(() => {
+            s.style.transform = `translateY(115vh) rotate(${(Math.random() - .5) * 720}deg)`;
+            s.style.opacity = '0';
+          });
+          setTimeout(() => s.remove(), 2600);
+        }
+      }
+    } else {
+      this.setState({ showStamp: true });
+      setTimeout(() => this.setState({ showStamp: false }), 900);
+    }
+  }
+
+  renderVals() {
+    const showFileTabs = this.props.showFileTabs ?? true;
+    const paperStacking = this.props.paperStacking ?? 'stacked';
+
+    this._cardCenter = (i) => {
+      const els = document.querySelectorAll('.esb-card');
+      const el = els[i];
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+
+    const cards = this.cardsData.map((c, i) => {
+      const isOpen = !!this.state.open[i];
+      const typed = this.state.typed[i] || '';
+      const done = isOpen && typed.length >= c.text.length;
+      let cls = 'esb-card esb-reveal in';
+      if (isOpen) cls += ' open';
+      if (done) cls += ' done';
+      return {
+        tag: c.tag,
+        title: c.title,
+        typed: isOpen ? typed : '',
+        showCaret: isOpen && !done,
+        className: cls,
+        onOpen: () => this.openCard(i),
+      };
+    });
+
+    const plans = this.plansData.map((p, i) => {
+      const checked = !!this.state.checked[i];
+      return {
+        title: p.title,
+        desc: p.desc,
+        className: 'esb-plan-item esb-reveal in' + (checked ? ' checked' : ''),
+        onToggle: () => this.toggleChecked(i),
+      };
+    });
+
+    const allChecked = this.plansData.every((_, i) => this.state.checked[i]);
+
+    return {
+      cursorRef: this.cursorRef,
+      inkRef: this.inkRef,
+      heroNameRef: this.heroNameRef,
+      showCursor: !this.isTouch,
+      scrollPct: this.state.scrollPct,
+      marqueeItems: this.marqueeItemsBase.concat(this.marqueeItemsBase),
+      cards,
+      plans,
+      planDoneClass: 'esb-plan-done' + (allChecked ? ' show' : ''),
+      onVote: () => this.vote(),
+      stampOverlayClass: 'esb-stamped-overlay' + (this.state.showStamp ? ' show' : ''),
+      tabsAttr: showFileTabs ? 'on' : 'off',
+      stackAttr: paperStacking,
+    };
+  }
+}
+
+</script>
+</body>
+</html>
